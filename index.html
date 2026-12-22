@@ -13,88 +13,54 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:820px;margin:0 auto;padding:20px 16px 40px}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:22px;margin:0 0 4px}
 p.s{color:var(--mut);margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
 textarea{width:100%;height:130px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);padding:10px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 button{border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:8px;font:inherit;cursor:pointer}
-button:hover{border-color:var(--ac)}
 button.p{background:var(--ac);color:var(--acx);border-color:var(--ac)}
-button.sm{padding:5px 10px;font-size:13px;border-radius:6px}
-.sum{display:flex;gap:20px 28px;flex-wrap:wrap}
+.sum{display:flex;gap:24px;flex-wrap:wrap}
 .sum div span{display:block;color:var(--mut);font-size:12px}
-.sum div b{font-size:20px;font-variant-numeric:tabular-nums}
-.sum div small{display:block;color:var(--mut);font-size:12px}
-.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.sec-title{display:flex;align-items:center;gap:8px;min-width:0}
-.sec-title h2{font-size:17px;margin:0;line-height:1.2}
-.sec-meta{color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums}
-.dot{width:10px;height:10px;border-radius:50%;flex:0 0 10px;background:var(--mut)}
-.dot.fin{background:#16a34a}
-.dot.mp{background:#009ee3}
-.sec-actions{display:flex;flex-wrap:wrap;gap:6px}
-.empty{color:var(--mut);font-size:13px;margin:4px 0 0}
+.sum div b{font-size:20px}
 .tw{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
 th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 th{color:var(--mut);font-weight:600;font-size:13px}
-tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--bd)}
 #msg{color:var(--mut);font-size:13px}
-@media print{
-  @page{margin:12mm}
-  body,.card{background:#fff!important;color:#000!important}
-  .card{border:0!important;padding:0!important;margin-bottom:14px!important}
-  .sec-card{border-top:1px solid #bbb!important;padding-top:10px!important;border-radius:0!important}
-  #inp,.s,.row,.sec-actions,#msg{display:none!important}
-  main{max-width:none;padding:0}
-  h1{font-size:16px}
-  .sec-head{break-after:avoid;margin-bottom:6px}
-  .sec-title h2{font-size:13px}
-  .sec-meta,.sum div span,.sum div small{color:#333!important;font-size:10px}
-  .dot{print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  table{font-size:11px}
-  th,td{color:#000!important;border-bottom:1px solid #999!important;padding:3px 6px}
-  tfoot td{border-top:1.5px solid #000!important;border-bottom:0!important}
-  .sum{gap:16px 24px}
-  .sum div b{font-size:14px}
-  .tw{overflow:visible}
-  tr{break-inside:avoid}
-}
+@media print{@page{margin:12mm}body,.card{background:#fff!important;color:#000!important}.card{border:0!important;padding:0!important}#inp,.s,.row{display:none!important}main{max-width:none;padding:0}h1{font-size:16px}table{font-size:11px}th,td{color:#000!important;border-bottom:1px solid #999!important;padding:3px 6px}.sum b{font-size:14px}.sum div span{color:#000}.tw{overflow:visible}tr{break-inside:avoid}}
 </style>
 </head>
 <body>
 <main>
 <h1>Ordenador de transferencias</h1>
-<p class="s">Pegá la tabla completa (con los encabezados). Separa automáticamente las transferencias de Financiera y Mercado Pago, ordenadas de más temprano a más tarde.</p>
+<p class="s">Pegá la tabla completa (con los encabezados). Muestra fecha, hora, número de comprobante, billetera e importe, ordenado automáticamente de más temprano a más tarde.</p>
 
 <div class="card" id="inp">
   <textarea id="in" placeholder="Pegá acá la tabla copiada desde tu sistema…"></textarea>
   <div class="row">
-    <button class="p" id="go">Extraer y ordenar</button>
+    <button class="p" id="go">Extraer datos</button>
     <button id="clr">Limpiar</button>
     <span id="msg"></span>
   </div>
 </div>
 
-<div id="res" hidden>
-  <div class="card">
-    <div class="sum">
-      <div><span>Total general</span><b id="tot">0</b><small id="cnt">0 transferencias</small></div>
-      <div><span>Financiera</span><b id="totF">0</b><small id="cntF">0 transferencias</small></div>
-      <div><span>Mercado Pago</span><b id="totMP">0</b><small id="cntMP">0 transferencias</small></div>
-      <div id="sumO" hidden><span>Otras</span><b id="totO">0</b><small id="cntO">0 transferencias</small></div>
-    </div>
-    <div class="row">
-      <button id="cp">Copiar todo (para Excel)</button>
-      <button id="dl">Descargar CSV</button>
-      <button id="winpr">Imprimir</button>
-      <button class="p" id="pr">Descargar PDF</button>
-    </div>
+<div class="card" id="res" hidden>
+  <div class="sum">
+    <div><span>Transferencias</span><b id="cnt">0</b></div>
+    <div><span>Total</span><b id="tot">0</b></div>
   </div>
-  <div id="sections"></div>
+  <div class="row">
+    <button id="cp">Copiar (para Excel)</button>
+    <button id="dl">Descargar CSV</button>
+    <button id="winpr">Imprimir</button>
+    <button class="p" id="pr">Descargar PDF</button>
+  </div>
+  <div class="tw" style="margin-top:12px">
+    <table><thead><tr><th>Fecha</th><th>Hora</th><th>N° comprobante</th><th>Billetera</th><th class="n">Importe</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
 </div>
 </main>
 
@@ -105,10 +71,6 @@ const $=id=>document.getElementById(id);
 const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
 const fmt=n=>n.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const plural=n=>n===1?'1 transferencia':n+' transferencias';
-const slug=s=>s.toLowerCase().replace(/\s+/g,'-');
-const TH=['Fecha','Hora','N° comprobante','Billetera','Importe'];
-
 function pdate(s){
   const m=s.match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+):?(\d+)?/);
   if(!m)return 0;
@@ -132,118 +94,40 @@ function parse(text){
     const b=iB>=0?(c[iB]||'').trim():'';
     if(f&&n&&i){
       const p=f.split(/\s+/);
-      let m='Otra';
-      if(/mercado\s*pago/i.test(b)){
-        m='Mercado Pago';
-      }else if(/1111111|a\.?b\.?n\.?\s*amro/i.test(b)){
-        m='Financiera';
+
+      let m = 'Otra';
+      if (/mercado\s*pago/i.test(b)) {
+        m = 'Mercado Pago';
+      } else if (/1111111|a\.?b\.?n\.?\s*amro/i.test(b)) {
+        m = 'Financiera';
       }
+
       out.push({f,d:p[0]||'',h:p[1]||'',n,i,m,t:pdate(f),v:num(i)});
     }
   }
   return out;
 }
 
-function byTime(list){
-  return [...list].sort((a,b)=>a.t-b.t);
-}
-
-function getGroups(){
-  const fin=byTime(rows.filter(x=>x.m==='Financiera'));
-  const mp=byTime(rows.filter(x=>x.m==='Mercado Pago'));
-  const oth=byTime(rows.filter(x=>x.m==='Otra'));
-  const groups=[
-    {key:'fin',title:'Financiera',dot:'fin',items:fin,total:fin.reduce((s,x)=>s+x.v,0)},
-    {key:'mp',title:'Mercado Pago',dot:'mp',items:mp,total:mp.reduce((s,x)=>s+x.v,0)}
-  ];
-  if(oth.length){
-    groups.push({key:'oth',title:'Otras',dot:'',items:oth,total:oth.reduce((s,x)=>s+x.v,0)});
-  }
-  return {fin,mp,oth,groups,total:rows.reduce((s,x)=>s+x.v,0)};
+function current(){
+  return [...rows].sort((a,b)=>a.t-b.t);
 }
 
 function render(){
-  if(!rows.length){
-    $('res').hidden=true;
-    $('sections').innerHTML='';
-    return;
-  }
-  const {fin,mp,oth,groups,total}=getGroups();
-  $('cnt').textContent=plural(rows.length);
-  $('tot').textContent=fmt(total);
-  $('cntF').textContent=plural(fin.length);
-  $('totF').textContent=fmt(fin.reduce((s,x)=>s+x.v,0));
-  $('cntMP').textContent=plural(mp.length);
-  $('totMP').textContent=fmt(mp.reduce((s,x)=>s+x.v,0));
-  $('sumO').hidden=!oth.length;
-  if(oth.length){
-    $('cntO').textContent=plural(oth.length);
-    $('totO').textContent=fmt(oth.reduce((s,x)=>s+x.v,0));
-  }
-
-  $('sections').innerHTML=groups.map(g=>{
-    const actions=g.items.length
-      ?`<div class="sec-actions">
-          <button class="sm" data-act="cp" data-g="${g.key}">Copiar</button>
-          <button class="sm" data-act="csv" data-g="${g.key}">CSV</button>
-          <button class="sm" data-act="pdf" data-g="${g.key}">PDF</button>
-        </div>`
-      :'';
-    const body=g.items.length
-      ?`<div class="tw">
-          <table>
-            <thead><tr><th>Fecha</th><th>Hora</th><th>N° comprobante</th><th class="n">Importe</th></tr></thead>
-            <tbody>${g.items.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.h)}</td><td>${esc(x.n)}</td><td class="n">${esc(x.i)}</td></tr>`).join('')}</tbody>
-            <tfoot><tr><td colspan="3">Subtotal ${esc(g.title)}</td><td class="n">${fmt(g.total)}</td></tr></tfoot>
-          </table>
-        </div>`
-      :`<p class="empty">No hay transferencias registradas para ${esc(g.title)}.</p>`;
-    return `<section class="card sec-card">
-      <div class="sec-head">
-        <div>
-          <div class="sec-title"><span class="dot ${g.dot}"></span><h2>${esc(g.title)}</h2></div>
-          <div class="sec-meta">${plural(g.items.length)} · Total: ${fmt(g.total)} · Más temprano a más tarde</div>
-        </div>
-        ${actions}
-      </div>
-      ${body}
-    </section>`;
-  }).join('');
-  $('res').hidden=false;
+  const r=current();
+  $('tb').innerHTML=r.map(x=>`<tr><td>${esc(x.d)}</td><td>${esc(x.h)}</td><td>${esc(x.n)}</td><td>${esc(x.m)}</td><td class="n">${esc(x.i)}</td></tr>`).join('');
+  $('cnt').textContent=r.length;
+  $('tot').textContent=fmt(rows.reduce((s,x)=>s+x.v,0));
+  $('res').hidden=!r.length;
+  return r;
 }
 
 $('go').onclick=()=>{
-  try{
-    rows=parse($('in').value);
-    $('msg').textContent=rows.length?'':'No se encontraron filas.';
-    render();
-  }catch(e){
-    $('msg').textContent=e.message;
-    $('res').hidden=true;
-  }
+  try{rows=parse($('in').value);$('msg').textContent=rows.length?'':'No se encontraron filas.';render()}
+  catch(e){$('msg').textContent=e.message;$('res').hidden=true}
 };
-$('clr').onclick=()=>{
-  $('in').value='';
-  rows=[];
-  $('res').hidden=true;
-  $('sections').innerHTML='';
-  $('msg').textContent='';
-};
-
-function legacyCopy(t){
-  const a=document.createElement('textarea');
-  a.value=t;a.style.cssText='position:fixed;opacity:0;top:0;left:0';
-  document.body.appendChild(a);a.select();
-  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
-  a.remove();return ok;
-}
-
-async function copyText(text,okMsg){
-  let ok=false;
-  try{await navigator.clipboard.writeText(text);ok=true}catch(e){ok=legacyCopy(text)}
-  $('msg').textContent=ok?okMsg:'No pude copiar; probá con Descargar CSV.';
-}
-
+$('clr').onclick=()=>{$('in').value='';rows=[];$('res').hidden=true;$('msg').textContent=''};
+const TH=['Fecha','Hora','N° comprobante','Billetera','Importe'];
+function legacyCopy(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0;top:0;left:0';document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();return ok}
 async function saveFile(name,data){
   let dl=null;
   try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
@@ -260,131 +144,37 @@ async function saveFile(name,data){
   try{await dl.save({filename:name,data});$('msg').textContent='Listo.'}
   catch(e){$('msg').textContent=(e&&e.code==='declined')?'Descarga cancelada.':'No se pudo guardar ('+((e&&e.code)||'error')+').'}
 }
-
-function formatDelimited(groups,total,sep){
-  const lines=[];
-  const nonEmpty=groups.filter(g=>g.items.length);
-  for(const g of nonEmpty){
-    lines.push([g.title.toUpperCase(),plural(g.items.length),'','Subtotal',fmt(g.total)].join(sep));
-    lines.push(TH.join(sep));
-    for(const x of g.items){
-      lines.push([x.d,x.h,x.n,x.m,x.i].join(sep));
-    }
-    lines.push('');
-  }
-  lines.push(['TOTAL GENERAL',plural(rows.length),'','',fmt(total)].join(sep));
-  return lines.join('\n');
-}
-
-function formatSingleDelimited(group,sep){
-  return [
-    TH.join(sep),
-    ...group.items.map(x=>[x.d,x.h,x.n,x.m,x.i].join(sep))
-  ].join('\n');
-}
-
-function buildPdf(targetGroups,title,grandTotal,fileBase){
-  if(!window.jspdf){$('msg').textContent='No se pudo cargar el generador de PDF.';return}
-  const activeGroups=targetGroups.filter(g=>g.items.length);
-  if(!activeGroups.length){$('msg').textContent='No hay transferencias para exportar.';return}
-
-  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
-  const totalCount=activeGroups.reduce((s,g)=>s+g.items.length,0);
-  let y=18;
-
-  d.setFont('helvetica','bold');d.setFontSize(15);d.text(title,15,y);y+=6;
-  d.setFont('helvetica','normal');d.setFontSize(10);
-  d.text(plural(totalCount)+'  |  Total: '+fmt(grandTotal)+'  |  Orden: más temprano a más tarde',15,y);
-  y+=10;
-
-  const drawHead=()=>{
-    d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(60);
-    d.text('Fecha',15,y);
-    d.text('Hora',46,y);
-    d.text('N° comprobante',74,y);
-    d.text('Importe',195,y,{align:'right'});
-    y+=2;d.setDrawColor(120);d.setLineWidth(0.35);d.line(15,y,195,y);
-    y+=5.5;d.setFont('helvetica','normal');d.setTextColor(0);
-  };
-
-  for(let gi=0;gi<activeGroups.length;gi++){
-    const g=activeGroups[gi];
-    if(y>248){d.addPage();y=18}
-    if(g.key==='fin')d.setFillColor(22,163,74);
-    else if(g.key==='mp')d.setFillColor(0,158,227);
-    else d.setFillColor(102,112,133);
-    d.circle(17,y-1.2,1.6,'F');
-
-    d.setFont('helvetica','bold');d.setFontSize(12);d.setTextColor(0);
-    d.text(g.title,21,y);
-    d.setFont('helvetica','normal');d.setFontSize(9.5);d.setTextColor(90);
-    d.text(plural(g.items.length)+'  |  Subtotal: '+fmt(g.total),195,y,{align:'right'});
-    y+=4;
-    drawHead();
-
-    for(const x of g.items){
-      if(y>278){
-        d.addPage();y=18;
-        d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(80);
-        d.text(g.title+' (cont.)',15,y);y+=5;
-        drawHead();
-      }
-      d.setFontSize(10);d.setTextColor(0);
-      d.text(x.d,15,y);
-      d.text(x.h,46,y);
-      d.text(x.n,74,y);
-      d.text(x.i,195,y,{align:'right'});
-      d.setLineWidth(0.1);d.setDrawColor(205);d.line(15,y+1.8,195,y+1.8);d.setDrawColor(0);
-      y+=6.5;
-    }
-
-    d.setFont('helvetica','bold');d.setFontSize(10);d.setTextColor(0);
-    d.text('Subtotal '+g.title,15,y+0.5);
-    d.text(fmt(g.total),195,y+0.5,{align:'right'});
-    y+=10;
-  }
-
-  if(activeGroups.length>1){
-    if(y>280){d.addPage();y=18}
-    d.setDrawColor(0);d.setLineWidth(0.4);d.line(15,y-4,195,y-4);
-    d.setFont('helvetica','bold');d.setFontSize(11);
-    d.text('TOTAL GENERAL ('+plural(totalCount)+')',15,y+1);
-    d.text(fmt(grandTotal),195,y+1,{align:'right'});
-  }
-
-  const allSorted=byTime(activeGroups.flatMap(g=>g.items));
-  const first=(allSorted[0]&&allSorted[0].d||'').replace(/\//g,'-');
-  saveFile(fileBase+(first?'_'+first:'')+'.pdf',d.output('arraybuffer'));
-}
-
-$('cp').onclick=()=>{
-  const {groups,total}=getGroups();
-  copyText(formatDelimited(groups,total,'\t'),'Copiado. Pegalo en Excel o Sheets.');
+$('cp').onclick=async()=>{
+  const t=TH.join('\t')+'\n'+current().map(x=>`${x.d}\t${x.h}\t${x.n}\t${x.m}\t${x.i}`).join('\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){ok=legacyCopy(t)}
+  $('msg').textContent=ok?'Copiado. Pegalo en Excel o Sheets.':'No pude copiar; probá con Descargar CSV.';
 };
 $('dl').onclick=()=>{
-  const {groups,total}=getGroups();
-  saveFile('transferencias.csv','\ufeff'+formatDelimited(groups,total,';'));
+  const t='\ufeff'+TH.join(';')+'\n'+current().map(x=>`${x.d};${x.h};${x.n};${x.m};${x.i}`).join('\n');
+  saveFile('transferencias.csv',t);
 };
 $('winpr').onclick=()=>window.print();
 $('pr').onclick=()=>{
-  const {groups,total}=getGroups();
-  buildPdf(groups,'Transferencias por billetera',total,'transferencias');
-};
-
-$('sections').onclick=e=>{
-  const btn=e.target.closest('button[data-act]');
-  if(!btn)return;
-  const {groups}=getGroups();
-  const g=groups.find(x=>x.key===btn.dataset.g);
-  if(!g||!g.items.length)return;
-  const act=btn.dataset.act;
-  if(act==='cp'){
-    copyText(formatSingleDelimited(g,'\t'),g.title+' copiado. Pegalo en Excel o Sheets.');
-  }else if(act==='csv'){
-    saveFile('transferencias_'+slug(g.title)+'.csv','\ufeff'+formatSingleDelimited(g,';'));
-  }else if(act==='pdf'){
-    buildPdf([g],'Transferencias - '+g.title,g.total,'transferencias_'+slug(g.title));
+  if(!window.jspdf){$('msg').textContent='No se pudo cargar el generador de PDF.';return}
+  const r=current();
+  const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
+  let y=18;
+  d.setFont('helvetica','bold');d.setFontSize(14);d.text('Transferencias',15,y);y+=6;
+  d.setFont('helvetica','normal');d.setFontSize(10);
+  d.text(r.length+' transferencias  |  Total: '+fmt(rows.reduce((s,x)=>s+x.v,0)),15,y);y+=9;
+  const head=()=>{d.setFont('helvetica','bold');d.setFontSize(10);
+    d.text(TH[0],15,y);d.text(TH[1],45,y);d.text(TH[2],72,y);d.text(TH[3],110,y);d.text(TH[4],195,y,{align:'right'});
+    y+=2;d.setLineWidth(0.3);d.line(15,y,195,y);y+=5.5;d.setFont('helvetica','normal')};
+  head();
+  for(const x of r){
+    if(y>282){d.addPage();y=18;head()}
+    d.text(x.d,15,y);d.text(x.h,45,y);d.text(x.n,72,y);d.text(x.m,110,y);d.text(x.i,195,y,{align:'right'});
+    d.setLineWidth(0.1);d.setDrawColor(190);d.line(15,y+1.8,195,y+1.8);d.setDrawColor(0);
+    y+=6.5;
   }
+  const first=(r[0]&&r[0].d||'').replace(/\//g,'-');
+  saveFile('transferencias'+(first?'_'+first:'')+'.pdf',d.output('arraybuffer'));
 };
 </script>
 </body>

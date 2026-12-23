@@ -36,7 +36,7 @@ th{color:var(--mut);font-weight:600;font-size:13px}
 <body>
 <main>
 <h1>Ordenador de transferencias</h1>
-<p class="s">Pegá la tabla completa (con los encabezados). Muestra fecha, hora, número de comprobante, billetera e importe, ordenado automáticamente de más temprano a más tarde.</p>
+<p class="s">Pegá la tabla completa (con los encabezados). Agrupa primero Financiera y después Mercado Pago en una sola lista, ordenada de más temprano a más tarde.</p>
 
 <div class="card" id="inp">
   <textarea id="in" placeholder="Pegá acá la tabla copiada desde tu sistema…"></textarea>
@@ -108,8 +108,9 @@ function parse(text){
   return out;
 }
 
+const ORDER={'Financiera':0,'Mercado Pago':1,'Otra':2};
 function current(){
-  return [...rows].sort((a,b)=>a.t-b.t);
+  return [...rows].sort((a,b)=>(ORDER[a.m]??9)-(ORDER[b.m]??9)||a.t-b.t);
 }
 
 function render(){
